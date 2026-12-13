@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <title>Задание 3. Параметрическая связка (v-model). Вариант 15</title>
+    </head>
+
+    <body style="font-family: Arial; margin: 20px">
+        <script src="vue.global.js"></script>
+
+        <div id="app">
+            <p><b>Смешивание цветов (аддитивная модель RGB)</b></p>
+
+            <!-- Все три флажка связаны с одним массивом colors:
+                 отмеченный флажок добавляет в массив своё value, снятый — убирает -->
+            <label><input type="checkbox" value="red"   v-model="colors"> Красный</label><br>
+            <label><input type="checkbox" value="green" v-model="colors"> Зелёный</label><br>
+            <label><input type="checkbox" value="blue"  v-model="colors"> Синий</label>
+
+            <div :style="{ width: '300px', height: '300px',
+                           backgroundColor: hexColor,
+                           border: '1px solid gray', marginTop: '12px' }"></div>
+
+            <p>Цвет фона: <b>{{ hexColor }}</b> ({{ colorName }})</p>
+            <p style="color: gray; font-size: 13px">Массив colors = {{ colors }}</p>
+        </div>
+
+        <script>
+            Vue.createApp({
+                data() {
+                    return {
+                        colors: []     // значения отмеченных флажков: 'red', 'green', 'blue'
+                    }
+                },
+
+                computed: {
+                    // каждая составляющая R, G, B равна ff, если цвет выбран, и 00, если нет
+                    hexColor() {
+                        const r = this.colors.includes('red')   ? 'ff' : '00';
+                        const g = this.colors.includes('green') ? 'ff' : '00';
+                        const b = this.colors.includes('blue')  ? 'ff' : '00';
+                        return '#' + r + g + b;
+                    },
+
+                    // название получившегося цвета
+                    colorName() {
+                        const names = {
+                            '#000000': 'чёрный — цвета не выбраны',
+                            '#ff0000': 'красный',
+                            '#00ff00': 'зелёный',
+                            '#0000ff': 'синий',
+                            '#ffff00': 'жёлтый = красный + зелёный',
+                            '#ff00ff': 'пурпурный = красный + синий',
+                            '#00ffff': 'голубой = зелёный + синий',
+                            '#ffffff': 'белый = красный + зелёный + синий'
+                        };
+                        return names[this.hexColor];
+                    }
+                }
+            }).mount('#app');
+        </script>
+    </body>
+</html>

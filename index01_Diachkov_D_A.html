@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <title>Задание 3. Параметрическая подстановка (v-bind). Вариант 15</title>
+    </head>
+
+    <body style="font-family: Arial; margin: 20px">
+        <!-- Vue.js подключён локально: файл скачан по CDN-ссылке и лежит рядом со страницей -->
+        <script src="vue.global.js"></script>
+
+        <div id="app">
+            <p><b>Параметрическая подстановка (v-bind) атрибутов тега &lt;font&gt;</b></p>
+
+            <font :face="fontFace"
+                  :size="fontSize"
+                  :color="fontColor"
+                  :title="toolTip">
+                {{ message }}
+            </font>
+
+            <p style="color: gray; font-size: 13px">
+                face = «{{ fontFace }}», size = {{ fontSize }}, color = {{ fontColor }}
+            </p>
+        </div>
+
+        <script>
+            const app = Vue.createApp({
+                data() {
+                    return {
+                        message: 'Этот текст оформлен тегом font, все атрибуты заданы через v-bind',
+                        fontFace: 'Courier New',   // семейство шрифта
+                        fontSize: 3,               // размер шрифта (1–7 условных единиц)
+                        fontColor: 'darkblue',     // тёмно-синий из перечислимых цветовых констант
+                        toolTip: 'Courier New, размер 3, тёмно-синий (darkblue)'
+                    }
+                }
+            });
+
+            // <font> устарел и не входит в список тегов, известных Vue,
+            // поэтому сообщаем компилятору шаблонов, что это обычный HTML-элемент
+            app.config.compilerOptions.isCustomElement = (tag) => tag === 'font';
+
+            app.mount('#app');
+        </script>
+    </body>
+</html>
