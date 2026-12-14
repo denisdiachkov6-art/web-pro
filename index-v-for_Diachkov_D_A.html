@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <title>Задание 4. Циклическая отрисовка (v-for). Вариант 15</title>
+    </head>
+
+    <body style="font-family: Arial; margin: 20px">
+        <script src="vue.js"></script>
+
+        <div id="app">
+            <p><b>Случайные цифры размером 14 пунктов в области SVG (v-for)</b></p>
+
+            <label>Ширина области, px:
+                <input type="number" v-model.number="width" min="60" max="1000" step="10" style="width: 70px">
+            </label>
+            <label style="margin-left: 15px">Высота области, px:
+                <input type="number" v-model.number="height" min="60" max="600" step="10" style="width: 70px">
+            </label>
+            <button style="margin-left: 15px" @click="digits = randomDigits()">Новые случайные цифры</button>
+
+            <p style="font-size: 14px">
+                Область {{ areaWidth }} × {{ areaHeight }} px, отступ {{ padding }} px.
+                Колонок: {{ cols }}, строк: {{ rows }}, цифр: {{ cols * rows }}.
+            </p>
+
+            <svg :width="areaWidth" :height="areaHeight" style="border: 1px solid #1f4e79; display: block">
+                <text v-for="cell in cells" :key="cell.id" :x="cell.x" :y="cell.y"
+                      font-family="Times New Roman" :font-size="fontPt + 'pt'">{{ cell.digit }}</text>
+            </svg>
+        </div>
+
+        <script>
+            const app = new Vue({
+                el: '#app',
+
+                data: function () {
+                    return {
+                        width: 400,
+                        height: 200,
+                        padding: 10,
+                        fontPt: 14,
+                        maxWidth: 1000,
+                        maxHeight: 600,
+                        digits: []
+                    };
+                },
+
+                computed: {
+                    areaWidth: function () {
+                        return Math.min(Math.max(Number(this.width) || 0, 60), this.maxWidth);
+                    },
+
+                    areaHeight: function () {
+                        return Math.min(Math.max(Number(this.height) || 0, 60), this.maxHeight);
+                    },
+
+                    fontPx: function () {
+                        return this.fontPt * 96 / 72;
+                    },
+
+                    charWidth: function () {
+                        return this.fontPx * 0.5;
+                    },
+
+                    lineHeight: function () {
+                        return this.fontPx * 1.15;
+                    },
+
+                    cols: function () {
+                        return Math.floor((this.areaWidth - 2 * this.padding) / this.charWidth);
+                    },
+
+                    rows: function () {
+                        return Math.floor((this.areaHeight - 2 * this.padding) / this.lineHeight);
+                    },
+
+                    maxCols: function () {
+                        return Math.floor((this.maxWidth - 2 * this.padding) / this.charWidth);
+                    },
+
+                    maxRows: function () {
+                        return Math.floor((this.maxHeight - 2 * this.padding) / this.lineHeight);
+                    },
+
+                    cells: function () {
+                        const list = [];
+                        for (let r = 0; r < this.rows; r++) {
+                            for (let c = 0; c < this.cols; c++) {
+                                list.push({
+                                    id: r + '-' + c,
+                                    x: this.padding + c * this.charWidth,
+                                    y: this.padding + r * this.lineHeight + this.fontPx * 0.85,
+                                    digit: this.digits[r * this.maxCols + c]
+                                });
+                            }
+                        }
+                        return list;
+                    }
+                },
+
+                methods: {
+                    randomDigits: function () {
+                        const list = [];
+                        for (let i = 0; i < this.maxCols * this.maxRows; i++) {
+                            list.push(Math.floor(Math.random() * 10));
+                        }
+                        return list;
+                    }
+                },
+
+                created: function () {
+                    this.digits = this.randomDigits();
+                }
+            });
+        </script>
+    </body>
+</html>

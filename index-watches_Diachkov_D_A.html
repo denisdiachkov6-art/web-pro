@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <title>Задание 4. Наблюдатели (watch). Вариант 15</title>
+        <style>
+            body { font-family: Arial; margin: 20px; }
+            table { border-collapse: collapse; margin-top: 12px; min-width: 320px; }
+            th, td { border: 1px solid #999; padding: 3px 10px; text-align: left; }
+            th { background: #dce6f1; }
+            button { width: 32px; }
+        </style>
+    </head>
+
+    <body>
+        <script src="vue.js"></script>
+
+        <div id="app">
+            <p><b>Города России – постраничный вывод (watch)</b></p>
+
+            <label>Записей на странице:
+                <select v-model.number="pageSize">
+                    <option v-for="size in sizes" :key="size" :value="size">{{ size }}</option>
+                </select>
+            </label>
+
+            <label style="margin-left: 15px">Номер страницы:
+                <input type="number" v-model="pageInput" min="1" :max="totalPages"
+                       style="width: 60px" @blur="pageInput = page">
+            </label>
+
+            <span style="margin-left: 15px">
+                <button :disabled="page === 1" @click="pageInput = page - 1">‹</button>
+                {{ pageLabel }}
+                <button :disabled="page === totalPages" @click="pageInput = page + 1">›</button>
+            </span>
+
+            <table>
+                <tr><th>№</th><th>Город</th></tr>
+                <tr v-for="item in visible" :key="item.id">
+                    <td>{{ item.id }}</td>
+                    <td>{{ item.name }}</td>
+                </tr>
+            </table>
+
+            <p style="color: gray; font-size: 13px">Всего записей: {{ records.length }}</p>
+        </div>
+
+        <script>
+            const app = new Vue({
+                el: '#app',
+
+                data: function () {
+                    const cities = [
+                        'Архангельск', 'Астрахань', 'Барнаул', 'Белгород', 'Брянск', 'Владивосток',
+                        'Владимир', 'Волгоград', 'Вологда', 'Воронеж', 'Екатеринбург', 'Иваново',
+                        'Ижевск', 'Иркутск', 'Казань', 'Калининград', 'Калуга', 'Кемерово', 'Киров',
+                        'Кострома', 'Краснодар', 'Красноярск', 'Курск', 'Липецк', 'Махачкала',
+                        'Москва', 'Мурманск', 'Набережные Челны', 'Нижний Новгород', 'Новокузнецк',
+                        'Новосибирск', 'Омск', 'Оренбург', 'Пенза', 'Пермь', 'Петрозаводск', 'Псков',
+                        'Ростов-на-Дону', 'Рязань', 'Самара', 'Санкт-Петербург', 'Саратов',
+                        'Смоленск', 'Сочи', 'Ставрополь', 'Сургут', 'Тверь', 'Тольятти', 'Томск',
+                        'Тула', 'Тюмень', 'Улан-Удэ', 'Ульяновск', 'Уфа', 'Хабаровск', 'Чебоксары',
+                        'Челябинск', 'Ярославль'
+                    ];
+
+                    return {
+                        records: cities.map(function (name, index) {
+                            return { id: index + 1, name: name };
+                        }),
+                        sizes: [5, 10, 20],
+                        pageSize: 10,
+                        pageInput: 1,
+                        page: 1,
+                        totalPages: 1,
+                        visible: [],
+                        pageLabel: ''
+                    };
+                },
+
+                watch: {
+                    pageSize: {
+                        immediate: true,
+                        handler: function (size) {
+                            this.totalPages = Math.ceil(this.records.length / size);
+                            if (this.page > this.totalPages) {
+                                this.page = this.totalPages;
+                            }
+                            this.pageInput = this.page;
+                            this.showPage();
+                        }
+                    },
+
+                    pageInput: function (value) {
+                        if (value === '') {
+                            return;
+                        }
+                        let number = Math.round(Number(value));
+                        if (isNaN(number)) {
+                            number = this.page;
+                        }
+                        number = Math.min(Math.max(number, 1), this.totalPages);
+                        this.page = number;
+                        if (String(number) !== String(value)) {
+                            this.pageInput = number;
+                        }
+                        this.showPage();
+                    }
+                },
+
+                methods: {
+                    showPage: function () {
+                        const start = (this.page - 1) * this.pageSize;
+                        this.visible = this.records.slice(start, start + this.pageSize);
+                        this.pageLabel = 'стр. ' + this.page + ' из ' + this.totalPages;
+                    }
+                }
+            });
+        </script>
+    </body>
+</html>
