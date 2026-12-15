@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <title>Задание 3. Условная отрисовка (v-if). Вариант 15</title>
+    </head>
+
+    <body style="font-family: Arial; margin: 20px">
+        <script src="vue.global.js"></script>
+
+        <div id="app">
+            <p><b>Электронная касса пригородных поездов (Ярославский вокзал)</b></p>
+            <p style="font-size: 14px">
+                Шаг {{ step }} из 4: <b>{{ stepTitle }}</b>.
+                Чтобы перейти к следующему шагу, дважды щёлкните по рамке.
+            </p>
+
+            <div @dblclick="nextStep"
+                 style="width: 540px; min-height: 250px; padding: 14px;
+                        border: 2px solid #1f4e79; user-select: none; line-height: 2">
+
+                <template v-if="step === 1">
+                    <label>
+                        Добро пожаловать! Оформление билета займёт три шага:
+                        данные пассажира, поездка и подтверждение.
+                    </label>
+                    <br>
+                    <button @click="showRules = !showRules">Правила проезда</button>
+                    <p v-if="showRules" style="line-height: 1.4; color: #1f4e79">
+                        Билет действителен в день поездки, указанный при оформлении.
+                        Студентам очной формы обучения — скидка 50 %.
+                        Тариф в приложении условный: 60 ₽ за одну зону.
+                    </p>
+                </template>
+
+                <template v-else-if="step === 2">
+                    <label>Фамилия И. О. пассажира:</label> <input type="text" v-model="passenger"
+                           placeholder="Иванов И. И." size="30">
+                    <br>
+                    <label>Телефон для SMS с билетом:</label> <input type="text" v-model="phone"
+                           placeholder="+7 900 000-00-00" size="20">
+                    <br>
+                    <label><input type="checkbox" v-model="student">
+                        Студент очной формы обучения (скидка 50 %)</label>
+                    <br>
+                    <button @click="clearPassenger">Очистить данные пассажира</button>
+                </template>
+
+                <template v-else-if="step === 3">
+                    <label>Станция назначения:</label> <select v-model="station">
+                        <option value="">— выберите станцию —</option>
+                        <option value="Мытищи">Мытищи (зона 1)</option>
+                        <option value="Пушкино">Пушкино (зона 2)</option>
+                        <option value="Софрино">Софрино (зона 3)</option>
+                        <option value="Сергиев Посад">Сергиев Посад (зона 4)</option>
+                    </select>
+                    <br>
+                    <label>Дата поездки:</label> <input type="date" v-model="tripDate">
+                    <br>
+                    <label>Направление:</label>
+                    <label><input type="radio" value="one" v-model="tripType"> в одну сторону</label>
+                    <label><input type="radio" value="round" v-model="tripType"> туда и обратно</label>
+                    <br>
+                    <label>Количество билетов:</label> <input type="number" v-model.number="count"
+                           min="1" max="10" style="width: 50px">
+                    <br>
+                    <button @click="calculated = true">Рассчитать стоимость</button>
+                    <span v-if="calculated && station"> Итого: <b>{{ price }} ₽</b></span>
+                    <span v-else-if="calculated" style="color: darkred"> Сначала выберите станцию</span>
+                </template>
+
+                <template v-else>
+                    <template v-if="!issued">
+                        <label style="line-height: 1.5">
+                            Пассажир: <b>{{ passenger || 'не указан' }}</b>{{ student ? ' (студент)' : '' }}<br>
+                            Маршрут: Москва → <b>{{ station || 'станция не выбрана' }}</b>,
+                            {{ tripType === 'round' ? 'туда и обратно' : 'в одну сторону' }}<br>
+                            Дата: {{ dateText }}, билетов: {{ count }}<br>
+                            К оплате: <b>{{ price }} ₽</b>
+                        </label>
+                        <br>
+                        <label><input type="checkbox" v-model="agree"> С правилами проезда ознакомлен(а)</label>
+                        <br>
+                        <button :disabled="!agree" @click="issueTicket">Оформить билет</button>
+                        <span v-if="error" style="color: darkred"> {{ error }}</span>
+                    </template>
+
+                    <template v-else>
+                        <label style="color: darkgreen; line-height: 1.5">
+                            Билет № {{ ticketNumber }} оформлен.<br>
+                            SMS с билетом отправлено на номер {{ phone }}.
+                        </label>
+                        <br>
+                        <button @click="reset">Оформить новый билет</button>
+                    </template>
+                </template>
+            </div>
+        </div>
+
+        <script>
+            Vue.createApp({
+                data() {
+                    return {
+                        step: 1,
+                        showRules: false,
+                        passenger: '',
+                        phone: '',
+                        student: false,
+                        station: '',
+                        tripDate: '',
+                        tripType: 'one',
+                        count: 1,
+                        calculated: false,
+                        agree: false,
+                        issued: false,
+                        error: '',
+                        ticketNumber: 0
+                    }
+                },
+
+                computed: {
+                    stepTitle() {
+                        return ['приветствие', 'данные пассажира', 'поездка', 'подтверждение'][this.step - 1];
+                    },
+
+                    dateText() {
+                        return this.tripDate ? this.tripDate.split('-').reverse().join('.') : 'не указана';
+                    },
+
+                    price() {
+                        const zones = { 'Мытищи': 1, 'Пушкино': 2, 'Софрино': 3, 'Сергиев Посад': 4 };
+                        const zone = zones[this.station] || 0;
+                        const direction = this.tripType === 'round' ? 2 : 1;
+                        const discount = this.student ? 0.5 : 1;
+                        return zone * 60 * direction * this.count * discount;
+                    }
+                },
+
+                methods: {
+                    nextStep(event) {
+                        if (['INPUT', 'SELECT', 'OPTION', 'BUTTON'].includes(event.target.tagName)) {
+                            return;
+                        }
+                        this.step = this.step === 4 ? 1 : this.step + 1;
+                    },
+
+                    clearPassenger() {
+                        this.passenger = '';
+                        this.phone = '';
+                        this.student = false;
+                    },
+
+                    issueTicket() {
+                        if (!this.passenger || !this.phone || !this.station || !this.tripDate) {
+                            this.error = 'Заполните Ф. И. О., телефон, станцию и дату (шаги 2 и 3)';
+                        } else {
+                            this.error = '';
+                            this.ticketNumber = Math.floor(100000 + Math.random() * 900000);
+                            this.issued = true;
+                        }
+                    },
+
+                    reset() {
+                        this.step = 1;
+                        this.showRules = false;
+                        this.clearPassenger();
+                        this.station = '';
+                        this.tripDate = '';
+                        this.tripType = 'one';
+                        this.count = 1;
+                        this.calculated = false;
+                        this.agree = false;
+                        this.issued = false;
+                    }
+                }
+            }).mount('#app');
+        </script>
+    </body>
+</html>
